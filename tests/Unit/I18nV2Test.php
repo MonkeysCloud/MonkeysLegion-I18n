@@ -368,7 +368,7 @@ final class I18nV2Test extends TestCase
     #[Test]
     public function databaseloader_rejects_invalid_table_name(): void
     {
-        $pdo = $this->createMock(\PDO::class);
+        $pdo = $this->createStub(\PDO::class);
 
         $this->expectException(\InvalidArgumentException::class);
         new DatabaseLoader($pdo, 'DROP TABLE users; --');
@@ -377,7 +377,7 @@ final class I18nV2Test extends TestCase
     #[Test]
     public function databaseloader_accepts_valid_table_name(): void
     {
-        $pdo = $this->createMock(\PDO::class);
+        $pdo = $this->createStub(\PDO::class);
         $loader = new DatabaseLoader($pdo, 'app_translations');
         $this->assertInstanceOf(DatabaseLoader::class, $loader);
     }

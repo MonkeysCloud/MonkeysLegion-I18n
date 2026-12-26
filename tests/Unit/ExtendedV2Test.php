@@ -122,7 +122,7 @@ final class ExtendedV2Test extends TestCase
     #[Test]
     public function cache_loader_tracks_locale_tags(): void
     {
-        $cache = $this->createMock(CacheInterface::class);
+        $cache = $this->createStub(CacheInterface::class);
         $cache->method('get')->willReturn(null);
         $cache->method('set')->willReturn(true);
 
@@ -141,7 +141,7 @@ final class ExtendedV2Test extends TestCase
     public function cache_loader_forgets_locale(): void
     {
         $deletedKeys = [];
-        $cache = $this->createMock(CacheInterface::class);
+        $cache = $this->createStub(CacheInterface::class);
         $cache->method('get')->willReturn(null);
         $cache->method('set')->willReturn(true);
         $cache->method('delete')->willReturnCallback(function (string $key) use (&$deletedKeys): bool {
@@ -163,7 +163,7 @@ final class ExtendedV2Test extends TestCase
     #[Test]
     public function cache_loader_flush_clears_tags(): void
     {
-        $cache = $this->createMock(CacheInterface::class);
+        $cache = $this->createStub(CacheInterface::class);
         $cache->method('get')->willReturn(null);
         $cache->method('set')->willReturn(true);
         $cache->method('clear')->willReturn(true);
