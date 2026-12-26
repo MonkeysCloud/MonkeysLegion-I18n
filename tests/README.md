@@ -16,6 +16,18 @@ Or directly with PHPUnit:
 vendor/bin/phpunit
 ```
 
+### PHPUnit compatibility
+
+The dev install uses `monkeyscloud/monkeyslegion-testing:^1.1` for the Phase 2
+worker-isolation harness. Current releases in this range require PHPUnit 11,
+so `composer install` resolves to 11 even though I18n also allows `^12.3`.
+To exercise the PHPUnit 12 path, run an official PHPUnit 12.3+ PHAR with
+`php /path/to/phpunit-12.phar -c phpunit.xml.dist` after installing the dev
+dependencies. This tests the same suite with the PHAR runner; it is not a
+Composer install of Testing alongside PHPUnit 12. Both runners use the same
+XML config, with each runner validating against its own schema. There is no
+change to I18n's runtime dependencies.
+
 ### Run Specific Test Suites
 
 ```bash
@@ -98,8 +110,27 @@ Test components working together:
 
 Test complete user workflows:
 - `TranslationWorkflowTest` - End-to-end translation
+- `TranslationIsolationTest` - Sequential request-isolation conformance
 - `LocaleDetectionTest` - Locale detection flow
 - `DatabaseManagementTest` - File + Database workflow
+
+### Phase 2: sequential request isolation
+
+Run `composer test -- --filter TranslationIsolationTest` to compare a cold
+English request with an equivalent request after a Spanish request on the same
+fixture. The fixture exercises `LocaleMiddleware` and the bundled catalogs,
+including interpolation, pluralization, English fallback and missing-key
+tracking. It checks both a normal response and a downstream exception that an
+outer error boundary turns into a 500. The negative control leaves locale and
+missing-key state in place and verifies that Testing rejects the mismatch.
+
+The fixture demonstrates **explicit cleanup in `finally`**: release the current
+request, reset `LocaleManager` detection, restore the translator's default
+locale, and clear per-request missing-key diagnostics. `LocaleMiddleware` does
+not perform this cleanup itself. The test uses a PSR-7 request-backed detector
+and disables session and cookie writes. It does not test native globals,
+sessions, cookie emission, the global translation helper, concurrent requests,
+or a production worker's lifecycle.
 
 ## Writing Tests
 
