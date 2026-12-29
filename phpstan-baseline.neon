@@ -1,0 +1,67 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to function is_array\(\) with array\<string, array\<string, mixed\>\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Loaders/CompiledLoader.php
+
+		-
+			message: '#^Method MonkeysLegion\\I18n\\Loaders\\CompiledLoader\:\:load\(\) should return array\<string, mixed\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Loaders/CompiledLoader.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Loaders/DatabaseLoader.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Loaders/FileLoader.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: src/Management/TranslationManager.php
+
+		-
+			message: '#^Cannot access offset ''cnt'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Management/TranslationManager.php
+
+		-
+			message: '#^Parameter \#1 \$array of method MonkeysLegion\\I18n\\Management\\TranslationManager\:\:flattenArray\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Management/TranslationManager.php
+
+		-
+			message: '#^Parameter \#3 \$translations of method MonkeysLegion\\I18n\\Management\\TranslationManager\:\:importArray\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Management/TranslationManager.php
+
+		-
+			message: '#^Property MonkeysLegion\\I18n\\Translator\:\:\$locale on left side of \?\? is not nullable nor uninitialized\.$#'
+			identifier: nullCoalesce.initializedProperty
+			count: 1
+			path: src/Translator.php
+
+		-
+			message: '#^Variable \$item in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 2
+			path: src/Translator.php
+
+		-
+			message: '#^Variable \$old in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: src/Translator.php

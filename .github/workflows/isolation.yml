@@ -1,19 +1,77 @@
-name: PHP tests
+name: Package quality
 on: [push, pull_request]
+
 permissions:
   contents: read
+
 jobs:
   test:
+    name: PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         php: ['8.4', '8.5']
+        dependencies: [lowest, latest]
+    # Distinct outputs prove each lane reached the end, even if a cancelled
+    # matrix job isn't reflected in the combined result.
+    outputs:
+      php84-lowest: ${{ matrix.php == '8.4' && matrix.dependencies == 'lowest' && steps.passed.outputs.ok || '' }}
+      php84-latest: ${{ matrix.php == '8.4' && matrix.dependencies == 'latest' && steps.passed.outputs.ok || '' }}
+      php85-lowest: ${{ matrix.php == '8.5' && matrix.dependencies == 'lowest' && steps.passed.outputs.ok || '' }}
+      php85-latest: ${{ matrix.php == '8.5' && matrix.dependencies == 'latest' && steps.passed.outputs.ok || '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: ${{ matrix.php }}
           extensions: intl, mbstring
           coverage: none
-      - run: composer install --no-interaction --prefer-dist --no-scripts
-      - run: vendor/bin/phpunit --do-not-cache-result
+          tools: composer:v2
+      - name: Validate package manifest
+        run: composer validate --strict
+      - name: Resolve stable dependencies
+        run: |
+          composer config minimum-stability stable
+          composer update --no-interaction --prefer-dist --no-scripts --prefer-stable ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
+      - name: Check platform requirements
+        run: composer check-platform-reqs --lock
+      - name: Audit resolved dependencies
+        run: composer audit --locked
+      - name: Run full PHPUnit suite
+        run: vendor/bin/phpunit --do-not-cache-result
+      - name: Run PHPStan
+        if: matrix.dependencies == 'latest'
+        run: composer phpstan
+      - name: Record successful lane
+        id: passed
+        if: success()
+        run: echo 'ok=true' >> "$GITHUB_OUTPUT"
+
+  quality-gate:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    needs: test
+    if: ${{ always() }}
+    steps:
+      - name: Require a successful matrix
+        shell: bash
+        env:
+          MATRIX_RESULT: ${{ needs.test.result }}
+          PHP84_LOWEST: ${{ needs.test.outputs.php84-lowest }}
+          PHP84_LATEST: ${{ needs.test.outputs.php84-latest }}
+          PHP85_LOWEST: ${{ needs.test.outputs.php85-lowest }}
+          PHP85_LATEST: ${{ needs.test.outputs.php85-latest }}
+        run: |
+          if [ "$MATRIX_RESULT" != success ]; then
+            echo "Package quality matrix did not succeed: $MATRIX_RESULT"
+            exit 1
+          fi
+          for lane in PHP84_LOWEST PHP84_LATEST PHP85_LOWEST PHP85_LATEST; do
+            if [ "${!lane}" != true ]; then
+              echo "Package quality lane did not complete successfully: $lane"
+              exit 1
+            fi
+          done

@@ -1,3 +1,6 @@
+includes:
+    - phpstan-baseline.neon
+
 parameters:
     level: 9
     paths:
@@ -22,7 +25,3 @@ parameters:
         
         # Properties that are written but used by external code
         - '#Property .* is never read, only written#'
-        
-        # Middleware has no standard interface
-        - '#Method .* has (no return type specified|parameter .* with no type specified)#'
-        - '#Call to an undefined method object::#'
