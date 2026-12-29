@@ -20,7 +20,7 @@ vendor/bin/phpunit
 
 The dev install uses `monkeyscloud/monkeyslegion-testing:^1.1` for the Phase 2
 worker-isolation harness. Current releases in this range require PHPUnit 11,
-so `composer install` resolves to 11 even though I18n also allows `^12.3`.
+so Composer resolves to 11 even though I18n also allows `^12.3`.
 To exercise the PHPUnit 12 path, run an official PHPUnit 12.3+ PHAR with
 `php /path/to/phpunit-12.phar -c phpunit.xml.dist` after installing the dev
 dependencies. This tests the same suite with the PHAR runner; it is not a
@@ -221,16 +221,40 @@ protected function tearDown(): void
 
 ## Continuous Integration
 
-Tests run automatically on:
-- Pull requests
-- Commits to main branch
-- Before releases
+The Package quality workflow runs on pushes and pull requests. It tests PHP 8.4
+and 8.5 with both the lowest and latest compatible stable dependencies. All four
+jobs validate the manifest, check platform requirements and dependency advisories,
+and run the full Unit, Integration, and Feature suites. Require the single
+`Quality gate` check in branch protection: it requires a successful matrix and
+confirmation that all four jobs finished their checks. The workflow does not
+enforce a coverage threshold.
 
-### CI Requirements
+PHPStan level 9 runs on the latest-dependency jobs only. The baseline records 15
+existing findings by message, identifier, path, and count; two stale ignore
+patterns were removed. Keep unmatched-ignore reporting enabled and fix findings
+before removing their baseline entries. The lowest jobs verify runtime and test
+compatibility, not compatibility with the oldest PHPStan analyzer.
 
-- ✅ All tests must pass
-- ✅ Code coverage > 80%
-- ✅ PHPStan level 9 passes
+### Reproduce a CI job locally
+
+Use a disposable checkout (the commands change its `composer.json` and recreate
+its ignored lock file), with PHP 8.4 or 8.5, `intl`, `mbstring`, and a current
+Composer 2 release. Start fresh for each PHP/dependency combination:
+
+```bash
+composer validate --strict
+composer config minimum-stability stable
+# Latest lane; add --prefer-lowest to this command for the lowest lane.
+composer update --no-interaction --prefer-dist --no-scripts --prefer-stable
+composer check-platform-reqs --lock
+composer audit --locked
+vendor/bin/phpunit --do-not-cache-result
+# Latest lane only:
+composer phpstan
+```
+
+Stable-only resolution is applied to the disposable checkout, not the published
+manifest. Do not commit the generated `composer.lock`.
 
 ## Troubleshooting
 
